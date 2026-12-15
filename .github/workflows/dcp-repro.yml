@@ -12,7 +12,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install --index-url https://download.pytorch.org/whl/cpu torch
-      - run: pip install pytest expecttest hypothesis numpy xmlrunner unittest2
+      - run: pip install pytest expecttest hypothesis numpy "xmlrunner==1.7.7" "unittest2==1.1.0"
       - name: PR's own tests (unittest runner)
         run: |
           cd "$RUNNER_TEMP"
