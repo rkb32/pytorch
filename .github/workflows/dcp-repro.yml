@@ -1,6 +1,7 @@
 name: dcp-repro
 on:
   push:
+    branches: [test/dcp-overwrite-repro-209711]
   workflow_dispatch:
 jobs:
   repro:
@@ -11,7 +12,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --index-url https://download.pytorch.org/whl/cpu torch
-      - run: pip install pytest expecttest hypothesis numpy
+      - run: pip install pytest expecttest hypothesis numpy xmlrunner
       - name: PR's own tests (unittest runner)
         run: |
           cd "$RUNNER_TEMP"
