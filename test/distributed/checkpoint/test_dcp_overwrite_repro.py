@@ -10,6 +10,7 @@ passing (XPASS -> failure) once a fix lands, which is the signal to
 remove the marker.
 """
 import os
+import shutil
 import tempfile
 from unittest import mock
 
@@ -28,7 +29,8 @@ def _state(base):
 
 @pytest.mark.xfail(strict=True, reason="in-place overwrite is not crash-safe (silent mixed load)")
 def test_crash_during_overwrite_does_not_load_new_values_silently():
-    with tempfile.TemporaryDirectory(ignore_errors=True) as tmp:
+    tmp = tempfile.mkdtemp()
+    try:
         path = os.path.join(tmp, "ckpt")
         dcp.save(_state(OLD), storage_writer=FileSystemWriter(path), no_dist=True)
 
@@ -47,3 +49,5 @@ def test_crash_during_overwrite_does_not_load_new_values_silently():
         assert torch.equal(loaded, _state(OLD)["w"]), (
             f"silent load after crash: got {loaded.tolist()}, expected OLD {_state(OLD)['w'].tolist()}"
         )
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
