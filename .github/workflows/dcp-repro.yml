@@ -16,6 +16,8 @@ jobs:
       - name: PR's own tests (unittest runner)
         run: |
           cd "$RUNNER_TEMP"
+          mkdir -p shim && printf 'import collections, collections.abc as a\nfor n in ("MutableMapping", "Mapping", "Sequence", "Iterable", "Callable"):\n    setattr(collections, n, getattr(a, n))\n' > shim/sitecustomize.py
+          export PYTHONPATH="$RUNNER_TEMP/shim"
           python "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_file_system_checkpoint_cpu.py" -v TestDistributedStateDictSaveLoad.test_interrupted_overwrite TestDistributedStateDictSaveLoadNoCollectives.test_interrupted_overwrite_without_collectives 2>&1 | tail -60
       - name: Our repro and control
         run: |
