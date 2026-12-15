@@ -12,5 +12,11 @@ jobs:
           python-version: "3.12"
       - run: pip install --index-url https://download.pytorch.org/whl/cpu torch
       - run: pip install pytest expecttest hypothesis numpy
-      - run: cd "$RUNNER_TEMP" && python -m pytest "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_file_system_checkpoint_cpu.py" -k "interrupted_overwrite" -v -rxX 2>&1 | tail -40
-      - run: cd "$RUNNER_TEMP" && python -m pytest "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_dcp_overwrite_repro.py" "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_dcp_overwrite_control.py" -v -rxX --runxfail
+      - name: PR's own tests (unittest runner)
+        run: |
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_file_system_checkpoint_cpu.py" -v TestDistributedStateDictSaveLoad.test_interrupted_overwrite TestDistributedStateDictSaveLoadNoCollectives.test_interrupted_overwrite_without_collectives 2>&1 | tail -60
+      - name: Our repro and control
+        run: |
+          cd "$RUNNER_TEMP"
+          python -m pytest "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_dcp_overwrite_repro.py" "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_dcp_overwrite_control.py" -v -rxX --runxfail
