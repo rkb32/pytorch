@@ -13,6 +13,11 @@ jobs:
           python-version: "3.11"
       - run: pip install --index-url https://download.pytorch.org/whl/cpu torch
       - run: pip install pytest expecttest hypothesis numpy "xmlrunner==1.7.7" "unittest2==1.1.0"
+      - name: Overlay PR 209711 filesystem.py onto the installed torch
+        run: |
+          DST=$(python -c "import os, torch; print(os.path.dirname(torch.__file__))")/distributed/checkpoint/filesystem.py
+          cp "$GITHUB_WORKSPACE/.github/ci/pr_filesystem.py" "$DST"
+          python -c "import torch.distributed.checkpoint.filesystem as f; print('overlay ok', f.__file__)"
       - name: PR's own tests (unittest runner)
         run: |
           cd "$RUNNER_TEMP"
