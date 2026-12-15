@@ -36,7 +36,7 @@ def test_crash_during_overwrite_does_not_load_new_values_silently():
 
         crash = RuntimeError("simulated crash before metadata swap")
         with mock.patch.object(FileSystemWriter, "finish", side_effect=crash):
-            with pytest.raises(RuntimeError):
+            with pytest.raises(BaseException):  # CheckpointException derives from BaseException
                 dcp.save(_state(NEW), storage_writer=FileSystemWriter(path), no_dist=True)
 
         target = {"w": torch.zeros(8)}
