@@ -10,9 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
       - run: pip install --index-url https://download.pytorch.org/whl/cpu torch
-      - run: pip install pytest expecttest hypothesis numpy xmlrunner
+      - run: pip install pytest expecttest hypothesis numpy xmlrunner unittest2
       - name: PR's own tests (unittest runner)
         run: |
           cd "$RUNNER_TEMP"
