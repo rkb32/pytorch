@@ -1,0 +1,31 @@
+name: dcp-repro
+on:
+  push:
+    branches: [test/dcp-overwrite-repro-209711]
+  workflow_dispatch:
+jobs:
+  repro:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch
+      - run: pip install pytest expecttest hypothesis numpy "xmlrunner==1.7.7" "unittest2==1.1.0"
+      - name: Overlay PR 209711 filesystem.py onto the installed torch
+        run: |
+          cd "$RUNNER_TEMP"
+          DST=$(python -c "import os, torch; print(os.path.dirname(torch.__file__))")/distributed/checkpoint/filesystem.py
+          cp "$GITHUB_WORKSPACE/.github/ci/pr_filesystem.py" "$DST"
+          python -c "import torch.distributed.checkpoint.filesystem as f; print('overlay ok', f.__file__)"
+      - name: PR's own tests (unittest runner)
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir -p shim && printf 'import collections, collections.abc as a\nfor n in ("MutableMapping", "Mapping", "Sequence", "Iterable", "Callable"):\n    setattr(collections, n, getattr(a, n))\n' > shim/sitecustomize.py
+          export PYTHONPATH="$RUNNER_TEMP/shim"
+          python "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_file_system_checkpoint_cpu.py" -v TestDistributedStateDictSaveLoad.test_interrupted_overwrite TestDistributedStateDictSaveLoadNoCollectives.test_interrupted_overwrite_without_collectives 2>&1 | tail -60
+      - name: Our repro and control
+        run: |
+          cd "$RUNNER_TEMP"
+          python -m pytest "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_dcp_overwrite_repro.py" "$GITHUB_WORKSPACE/test/distributed/checkpoint/test_dcp_overwrite_control.py" -v -rxX --runxfail
